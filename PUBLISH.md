@@ -20,15 +20,17 @@
 
 | 文件 | 作用 |
 |---|---|
-| `package.json` | `dsh.bundle` manifest + `files` + metadata（repository/author/engines） |
+| `package.json` | `dsh.bundle` + `dsh.client` manifest、`exports["./client"]`、`files` 白名单与元数据 |
 | `cordis.patch.yml` | 单行挂载补丁（按包名解析，任何 profile / `$DSH_HOME` 可装） |
-| `lib/host.mjs` | 本体（单文件 ESM：提取 + 核对 + 判定 + 样式模板） |
-| `test-smoke.mjs` / `test-e2e.mjs` | 离线 / 在线测试套件 |
-| `LICENSE` / `THIRD_PARTY.md` | MIT + 依赖（pdf-parse）来源声明 |
-| `.github/workflows/ci.yml` | ubuntu-latest 跑离线 smoke（跨平台插件，无需 Windows 运行器） |
-| `assets/screenshot-1.png` | 商城截图（raw.githubusercontent 可直链，`scripts/make-screenshot.ps1` 可重生成） |
-| `docs/dev-notes.md` | 设计原理、打分公式、踩坑记录 |
-| `publish/awesome-list-entry.yml` | 收录条目（PR 里直接用） |
+| `lib/host.mjs` | 主机侧 Cordis 入口：注册 `reference_checker`、声明严格 JSON Schema 子集、`output.render` 与 `output.presentationMeta` |
+| `lib/transport.mjs` / `extract.mjs` / `sources.mjs` / `verify.mjs` / `format.mjs` | 分层后端模块：白名单安全传输与共享冷却、多格式有界提取（含零依赖严格 DOCX）、五源适配、双阶段分层核对与字段级差异审计、9 样式模板与预算化呈现元信息 |
+| `src/client-src.js` / `lib/client-core.mjs` / `scripts/build-client.mjs` → `lib/client.js` | DSH Web/Desktop `tool.call.toolview` 交互式核对卡片源码、纯逻辑模块、确定性构建/一致性校验脚本与编译产物 |
+| `test/*.test.mjs` / `test-smoke.mjs` / `test-regression.mjs` / `test/browser-regression.mjs` / `test-e2e.mjs` | 分层离线单测、回归套件、真实 Chromium 前端交互回归与在线实网抽检 E2E |
+| `LICENSE` / `THIRD_PARTY.md` / `CHANGELOG.md` | MIT 许可、生产/开发依赖来源声明与版本变更记录 |
+| `.github/workflows/ci.yml` / `.github/workflows/publish-npm.yml` | Linux/Windows × Node 22/24 四矩阵离线测试 + 无头 Chromium 前端回归，以及 npm OIDC Trusted Publisher 发布工作流 |
+| `assets/card-light.png` / `assets/card-dark.png` / `assets/screenshot-1.png` / `screenshots.json` | 浅色/深色真实渲染截图与插件商城清单 |
+| `docs/dev-notes.md` | 架构拆分、五源路由、分层打分、前端呈现契约与踩坑记录 |
+| `publish/awesome-list-entry.yml` | 收录条目（PR 里直接用，指向固定版本 tarball） |
 | `publish/screenshots.json` | 截图清单片段（PR 里合并进列表仓库） |
 
 ## 步骤留档
@@ -138,7 +140,8 @@ dsh plugin --profile web add github:Yu-tao-Li/dsh-reference-checker
 
 ## 安全提醒
 
-- 上架 ≠ 安全审查（列表官方免责声明）。插件只读用户给的文件、
-  网络访问仅限 Crossref/OpenAlex/arXiv 三个公开 API。
+- 上架 ≠ 安全审查（列表官方免责声明）。插件只读用户指定文件（强制有界大小/页数与路径安全校验），
+  网络访问仅限 Crossref、OpenAlex、DataCite、arXiv（HTTPS）、PubMed（NCBI E-utilities）五个公开 HTTPS API，
+  内存 LRU 缓存不落盘、不存凭据；前端交互卡片全部纯文本渲染并过滤危险协议链接，零 `dangerouslySetInnerHTML`。
 - GitHub token 只存 `E:\PythonFiles\.secrets\` 与 git/gh 凭据管理器，
   **不在仓库内**（`.gitignore` 已排除 `.secrets/`）。
