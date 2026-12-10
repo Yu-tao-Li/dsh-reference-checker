@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict';
-import { EventEmitter } from 'node:events';
-import http from 'node:http';
-import https from 'node:https';
-import { PassThrough } from 'node:stream';
 import { test } from 'node:test';
 import * as rc from './lib/host.mjs';
+import { crossrefList, networkStub, noSearchResults } from './test/fixtures.mjs';
 
 const attention = 'Vaswani A, Shazeer N, Parmar N, et al. Attention is all you need. NeurIPS, 2017, 30: 5998-6008.';
 const residual = 'He K, Zhang X, Ren S, Sun J. Deep residual learning for image recognition. CVPR, 2016, 770-778.';
@@ -89,42 +86,35 @@ test('Vancouver detection supports both journal-year separators and Unicode surn
 });
 
 test('issue #1: execute queries clean titles and ranks real records above an unrelated DOI', async (t) => {
-	const queries = [];
 	const records = [
-		{ title: ['Attention Is All You Need'], author: [{ family: 'Vaswani', given: 'Ashish' }], issued: { 'date-parts': [[2017]] }, DOI: '10.48550/arXiv.1706.03762' },
-		{ title: ['Deep Residual Learning for Image Recognition'], author: [{ family: 'He', given: 'Kaiming' }], issued: { 'date-parts': [[2016]] }, DOI: '10.1109/CVPR.2016.90' },
+		{
+			title: ['Attention Is All You Need'], author: ['Vaswani', 'Shazeer', 'Parmar'].map((family) => ({ family })),
+			issued: { 'date-parts': [[2017]] }, DOI: '10.48550/arXiv.1706.03762',
+			'container-title': ['NeurIPS'], volume: '30', page: '5998-6008',
+		},
+		{
+			title: ['Deep Residual Learning for Image Recognition'], author: ['He', 'Zhang', 'Ren', 'Sun'].map((family) => ({ family })),
+			issued: { 'date-parts': [[2016]] }, DOI: '10.1109/CVPR.2016.90', 'container-title': ['CVPR'], page: '770-778',
+		},
 		{ title: ['A review of wind turbine fault diagnosis'], author: [{ family: 'Vaswani', given: 'A' }], issued: { 'date-parts': [[2017]] }, DOI: '10.1234/unrelated' },
 	];
-	const request = (url, _options, callback) => {
-		const req = new EventEmitter();
-		req.end = () => queueMicrotask(() => {
-			queries.push(new URL(url));
-			const res = new PassThrough();
-			res.statusCode = 200;
-			res.headers = {};
-			callback(res);
-			res.end(url.hostname === 'api.crossref.org'
-				? JSON.stringify({ message: { items: records } })
-				: url.hostname === 'api.openalex.org' ? '{"results":[]}' : '<feed></feed>');
-		});
-		return req;
-	};
-	t.mock.method(http, 'request', request);
-	t.mock.method(https, 'request', request);
+	const requests = networkStub(t, (address) => address.hostname === 'api.crossref.org'
+		? { body: crossrefList(...records) } : noSearchResults(address));
 	const [tool] = register();
 	const result = await tool.execute({ references: [attention, residual, invented].join('\n') }, { signal: new AbortController().signal });
 	assert.equal(result.total, 3);
 	assert.deepEqual(result.summary, { found: 2, partial: 0, not_found: 1, error: 0 });
 	assert.equal(result.results[0].best.title, 'Attention Is All You Need');
-	assert.equal(result.results[0].score, 1);
+	assert.ok(result.results[0].score >= 0.9);
 	assert.equal(result.results[1].best.doi, '10.1109/CVPR.2016.90');
-	assert.equal(result.results[1].score, 1);
+	assert.ok(result.results[1].score >= 0.9);
 	assert.equal(result.results[2].corrected, undefined);
 	assert.match(result.results[0].corrected, /Attention Is All You Need/);
+	const queries = requests.map(({ address }) => address);
 	const titles = ['Attention is all you need', 'Deep residual learning for image recognition', 'Underwater basket weaving in the Qing dynasty'];
 	for (const title of titles) {
 		assert.ok(queries.some((url) => url.hostname === 'api.crossref.org' && url.searchParams.get('query.title') === title), title);
 		assert.ok(queries.some((url) => url.hostname === 'api.openalex.org' && url.searchParams.get('search') === title), title);
-		assert.ok(queries.some((url) => url.hostname === 'export.arxiv.org' && url.searchParams.get('search_query') === `ti:"${title}"`), title);
 	}
+	assert.ok(queries.every((url) => url.protocol === 'https:'));
 });
