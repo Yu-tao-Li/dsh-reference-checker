@@ -1,6 +1,9 @@
 # dependencies
 node_modules/
 .file-log.lock
+FILE_LOG.md
+FILE_INDEX.json
+FILE_HISTORY.jsonl
 
 # local runtime artifacts
 *.log

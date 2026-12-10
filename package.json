@@ -15,12 +15,16 @@
 	"files": [
 		"cordis.patch.yml",
 		"lib/host.mjs",
+		"lib/transport.mjs",
+		"lib/format.mjs",
+		"lib/extract.mjs",
+		"lib/sources.mjs",
 		"README.md",
 		"README.en.md",
 		"LICENSE"
 	],
 	"scripts": {
-		"test": "node --test test-regression.mjs test-smoke.mjs",
+		"test": "node --test test/*.test.mjs test-regression.mjs test-smoke.mjs",
 		"test:regression": "node --test test-regression.mjs",
 		"test:smoke": "node test-smoke.mjs",
 		"test:e2e": "node test-e2e.mjs"
