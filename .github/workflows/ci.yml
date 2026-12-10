@@ -5,10 +5,9 @@ on:
   pull_request:
 
 jobs:
-  smoke:
-    # Offline schema, citation-parser and mocked lookup regressions plus PDF
-    # extraction run on Linux and Windows. The online e2e is local-only:
-    # it depends on the public bibliographic APIs and their rate limits.
+  unit-and-smoke:
+    # Offline unit, security, contract, extraction, verification, and PDF/DOCX
+    # smoke tests on Linux and Windows across Node 22 and 24.
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -21,12 +20,48 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
 
-      # pdf-parse is the single runtime dependency (PDF text extraction).
       - name: Install dependencies
         run: npm ci
 
-      # Offline: minimal PDF generation -> text extraction -> reference
-      # section detection -> BibTeX/tex/plain parsing.
-      - name: Offline regression and smoke tests
+      - name: Verify prebuilt client bundle is in sync
+        run: npm run check
+
+      - name: Run offline unit, regression, and smoke tests
         run: npm test
         timeout-minutes: 5
+
+      - name: Verify tarball contents
+        run: npm pack --dry-run
+
+  browser-regression:
+    # Real headless Chromium regression against the committed lib/client.js bundle.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium test runtime
+        run: node node_modules/playwright-core/cli.js install --with-deps chromium
+
+      - name: Verify prebuilt client bundle is in sync
+        run: npm run check
+
+      - name: Run browser rendering and interaction regressions
+        run: npm run test:browser
+        env:
+          DRC_BROWSER_OUTPUT: ${{ runner.temp }}/drc-browser
+        timeout-minutes: 5
+
+      - name: Upload browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-regression
+          path: ${{ runner.temp }}/drc-browser
+          if-no-files-found: warn

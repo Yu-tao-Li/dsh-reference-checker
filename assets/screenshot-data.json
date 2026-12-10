@@ -1,9 +1,9 @@
 {
   "header": "reference_checker 检查报告（示例输出）",
-  "subtitle": "reference_checker · 文件 paper.pdf · 自动定位 References 章节 · 共 8 条（Crossref + OpenAlex + arXiv）",
+  "subtitle": "reference_checker · 文件 paper.pdf · 自动定位 References 章节 · 共 8 条（Crossref + OpenAlex + DataCite + arXiv + PubMed）",
   "summaryLabel": "判定汇总",
-  "chipFound": "✓ found 7",
-  "chipPartial": "! partial 0",
+  "chipFound": "✓ found 6",
+  "chipPartial": "! partial 1",
   "chipNot": "✕ not_found 1",
   "chipGlyphFound": "✓",
   "chipGlyphNot": "✕",
@@ -30,10 +30,10 @@
       "n": 8,
       "status": "not_found",
       "ref": "Doe, J. (2099) Quantum Flux Capacitators in Wireless Batteries. Journal of Fake Science, 42(1), 1-99.",
-      "best": "三个数据源均无接近记录 → 最近候选年份差 75 年，请人工核对"
+      "best": "五个数据源均无接近记录 → 最近候选年份差 75 年，请人工核对"
     }
   ],
   "correctedLabel": "建议更正版（检出格式：APA，编号对应上表，可直接替换回论文）",
   "corrected": "1. Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N., Kaiser, L., & Polosukhin, I. (2017). Attention Is All You Need. arXiv preprint. https://arxiv.org/abs/1706.03762v7",
-  "footer": "注意：not_found ≠ 造假——未被 Crossref / OpenAlex / arXiv 收录的出版物（老期刊、内部报告、部分中文期刊）同样查不到，请人工点开 DOI/链接核对。"
+  "footer": "注意：not_found ≠ 造假——未被这五个公开索引收录的出版物（老期刊、内部报告、部分中文期刊）同样查不到，请人工点开 DOI/链接核对。"
 }
