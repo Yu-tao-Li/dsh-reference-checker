@@ -19,6 +19,7 @@
 		"lib/format.mjs",
 		"lib/extract.mjs",
 		"lib/sources.mjs",
+		"lib/verify.mjs",
 		"README.md",
 		"README.en.md",
 		"LICENSE"
@@ -26,7 +27,7 @@
 	"scripts": {
 		"test": "node --test test/*.test.mjs test-regression.mjs test-smoke.mjs",
 		"test:regression": "node --test test-regression.mjs",
-		"test:smoke": "node test-smoke.mjs",
+		"test:smoke": "node --test test-smoke.mjs",
 		"test:e2e": "node test-e2e.mjs"
 	},
 	"dependencies": {
