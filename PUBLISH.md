@@ -35,6 +35,19 @@
 
 ## 步骤留档
 
+### 1.3.0 版本（2026-12-10）
+
+- **按模块拆分 PR 合入**：[#2](https://github.com/Yu-tao-Li/dsh-reference-checker/pull/2)（传输/提取/格式化/五源适配器）→ [#3](https://github.com/Yu-tao-Li/dsh-reference-checker/pull/3)（双阶段核对与模块化主机入口）→ [#4](https://github.com/Yu-tao-Li/dsh-reference-checker/pull/4)（DSH Web/Desktop 交互工具卡片、真实 Chromium 浏览器回归与五作业 CI）→ [#5](https://github.com/Yu-tao-Li/dsh-reference-checker/pull/5)（双语 README、CHANGELOG、设计文档、npm OIDC 发布工作流与 `1.3.0` 版本配置），每个 PR 均通过全部远程 CI 后正式合并进 `main`。
+- **已发布 GitHub Release**：[GitHub Release v1.3.0](https://github.com/Yu-tao-Li/dsh-reference-checker/releases/tag/v1.3.0)（正式稳定版，跳过历史已删 Release 但远端残留 git tag 的 `v1.2.0`）。Release 标签 `v1.3.0` 指向 `ebca100fc5a413948456c45a46ce51a754a92e59`；[五组 CI（Linux/Windows × Node 22/24 + 无头 Chromium 浏览器回归）](https://github.com/Yu-tao-Li/dsh-reference-checker/actions/runs/48630813965) 全部通过。
+- **发布包校验**：`dsh-reference-checker-1.3.0.tgz` 共 15 个生产文件，大小 `89,980` 字节，SHA-256 `43f61395fe03f8251ed6610da65e2af60e5fe2bffb75a2cd43db8f91220a1d61`；已从 GitHub Release 回下并与本地打包产物逐字节比对一致。
+- **本地与真机验证**：
+  - `npm run check`（`lib/client.js` 与源码同步，跨平台 LF 归一化）；
+  - `npm test`：93/93 离线单测、回归与冒烟全通（Node 24 与 Node 22 均已验证）；
+  - `npm run test:browser`：真实 Chromium 11 组交互回归与浅/深色截图全部通过；
+  - `npm run test:e2e`：5/5 在线实网抽检全通；
+  - 隔离 `DSH_HOME` 真实 `dsh --profile web` 端到端实装验证：安装 `.tgz` 包、逐字节核对 `/plugins/dsh-reference-checker/client.js`（HTTP 200）、运行工具持久化真实 zstd JSONL 会话，并在真实 DSH Web 聊天流中验收 `block.meta` 渲染 `[data-drc-panel]`，零 `pageerror`/`console.error`。
+- **npm 发布待操作**：发布时尚无本地 `npm` 登录态且未配置 `NPM_TOKEN`，已就绪 `.github/workflows/publish-npm.yml`（OIDC Trusted Publisher，自动下载并校验 GitHub Release `dsh-reference-checker-1.3.0.tgz` 的 SHA-256 后发布），在 npm 包设置页绑定 Trusted Publisher 后手动触发该工作流（输入 `tag=v1.3.0`），或本地 `npm login` 后直接用同一校验 tarball 执行 `npm publish dsh-reference-checker-1.3.0.tgz --ignore-scripts --access public --tag latest` 即可。
+
 ### 1.1.1 补丁版本（2026-10-31）
 
 - **已发布**：[npm 1.1.1](https://www.npmjs.com/package/dsh-reference-checker/v/1.1.1)（latest）与 [GitHub Release v1.1.1](https://github.com/Yu-tao-Li/dsh-reference-checker/releases/tag/v1.1.1)。Release 标签指向 `e7393554d2581b79c0dad07c1adb07614bda4ba0`；[四组 CI](https://github.com/Yu-tao-Li/dsh-reference-checker/actions/runs/41205089055) 全部通过。两处下载均已逐字节比较，与本地通过安装测试的 26,396 字节 tarball 相同；issue #1 已关闭。
