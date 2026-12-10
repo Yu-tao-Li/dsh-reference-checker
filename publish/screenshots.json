@@ -1,8 +1,11 @@
-// 可选：给插件市场（dsh-market）详情页配 AppStore 风格截图。
-// 提交 PR 时，把这段合并进 awesome-dsh-plugin 仓库的 data/screenshots.json
-// （key 必须与收录条目的 url 完全一致）。
+// 旧约定回退片段（awesome-dsh-plugin 的 data/screenshots.json）。
+// 上游已改为「在插件自己的仓库里、package.json 旁边放 screenshots.json，列 1-8 个相对路径」，
+// 本仓库根目录的 screenshots.json 已按新约定声明；list 仓库那边对应的键会被视为冗余并清理。
+// 因此不要再把这个文件的内容往 data/screenshots.json 里加新键。
 {
   "https://github.com/Yu-tao-Li/dsh-reference-checker": [
+    "https://raw.githubusercontent.com/Yu-tao-Li/dsh-reference-checker/main/assets/card-light.png",
+    "https://raw.githubusercontent.com/Yu-tao-Li/dsh-reference-checker/main/assets/card-dark.png",
     "https://raw.githubusercontent.com/Yu-tao-Li/dsh-reference-checker/main/assets/screenshot-1.png"
   ]
 }
