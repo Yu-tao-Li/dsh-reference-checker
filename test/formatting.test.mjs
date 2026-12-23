@@ -17,6 +17,33 @@ test('public style detection retains all documented families', () => {
 	for (const [style, ref] of styles) assert.equal(detectLineFormat(ref), style, ref);
 });
 
+test('IEEE detection preserves author lists, final author names and title delimiters', () => {
+	for (const ref of [
+		'A. Li "Title"',
+		'[12] A.B. García, C. O’Neil, and D. van der Meer, “Title”',
+		'A. Li, B. Wu, et al., "Title"',
+		'A. Li, and M. J. Smith “Title”',
+	]) assert.equal(detectLineFormat(ref), 'ieee', ref);
+	assert.equal(detectLineFormat('A. Li, and M. Smith, untitled'), 'plain');
+	assert.equal(detectLineFormat('A. Li, unknown, "Title"'), 'plain');
+});
+
+test('IEEE detection handles long incomplete author lists in a bounded subprocess', async () => {
+	const { execFileSync } = await import('node:child_process');
+	const moduleUrl = new URL('../lib/format.mjs', import.meta.url).href;
+	const check = async (url) => {
+		const { detectLineFormat } = await import(url);
+		const names = Array.from({ length: 80 }, (_, i) => 'and B. Author' + i);
+		const line = 'A. Li, ' + names.join(', ');
+		if (detectLineFormat(line) !== 'plain' || detectLineFormat(line + ', “Title”') !== 'ieee') {
+			throw new Error('Unexpected IEEE classification');
+		}
+	};
+	// An in-process timer cannot interrupt a synchronous regexp.
+	execFileSync(process.execPath, ['--input-type=module', '-e',
+		'await (' + check.toString() + ')(' + JSON.stringify(moduleUrl) + ')'], { timeout: 5000 });
+});
+
 test('GB and BibTeX use the source publication type and preserve structured author names', () => {
 	const proceedings = {
 		title: 'Laminate fatigue experiments',

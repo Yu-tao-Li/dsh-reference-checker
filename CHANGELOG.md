@@ -4,6 +4,12 @@
 
 This file records the version history of `dsh-reference-checker`. Chinese first, with an English summary per release; versions follow Semantic Versioning.
 
+## 1.3.1 — 2026-12-23
+
+修复 1.3.0 在识别不完整的 IEEE 参考文献时可能长时间阻塞进程的问题。建议使用 1.3.0 的用户升级至 1.3.1。
+
+Fixed a denial of service in IEEE citation detection. Users of 1.3.0 should upgrade to 1.3.1.
+
 ## 1.3.0 — 2026-12-10
 
 > 版本号从 1.1.1 直接升至 1.3.0，以避开仓库历史上已删除 Release 但保留远端标签的 `v1.2.0`。
