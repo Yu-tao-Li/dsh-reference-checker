@@ -35,6 +35,14 @@
 
 ## 步骤留档
 
+### 1.3.1 版本（2026-12-23）
+
+修复 1.3.0 识别 IEEE 参考文献时可能阻塞进程的问题。影响范围和升级建议见 [GHSA-278g-hmg7-852f](https://github.com/Yu-tao-Li/dsh-reference-checker/security/advisories/GHSA-278g-hmg7-852f)。后续安全报告请使用 [私密报告入口](https://github.com/Yu-tao-Li/dsh-reference-checker/security/advisories/new)。
+
+- [GitHub Release v1.3.1](https://github.com/Yu-tao-Li/dsh-reference-checker/releases/tag/v1.3.1) 对应提交 `4c11ee5567c0f953344af964258b22c9a1952f8d`。[npm 1.3.1](https://www.npmjs.com/package/dsh-reference-checker/v/1.3.1) 由 [OIDC 工作流](https://github.com/Yu-tao-Li/dsh-reference-checker/actions/runs/51412029924) 发布。
+- 本地 Node.js 24.15.0 的 95 项离线测试全部通过。[五组 CI](https://github.com/Yu-tao-Li/dsh-reference-checker/actions/runs/51411743746) 覆盖 Linux 和 Windows 的 Node.js 22、24 以及 Chromium 交互回归。
+- 从 GitHub Release 与 npm 官方源下载的 `dsh-reference-checker-1.3.1.tgz` 均与本地验证包逐字节一致。包内共 15 个文件，压缩包大小为 90,188 字节，SHA-256 为 `5dc21272aae9a0beacb8fa9604f9401578ce67739fe790bf14d8e72bda8735ec`。
+
 ### 1.3.0 版本（2026-12-10）
 
 - **按模块拆分 PR 合入**：[#2](https://github.com/Yu-tao-Li/dsh-reference-checker/pull/2)（传输/提取/格式化/五源适配器）→ [#3](https://github.com/Yu-tao-Li/dsh-reference-checker/pull/3)（双阶段核对与模块化主机入口）→ [#4](https://github.com/Yu-tao-Li/dsh-reference-checker/pull/4)（DSH Web/Desktop 交互工具卡片、真实 Chromium 浏览器回归与五作业 CI）→ [#5](https://github.com/Yu-tao-Li/dsh-reference-checker/pull/5)（双语 README、CHANGELOG、设计文档、npm OIDC 发布工作流与 `1.3.0` 版本配置），每个 PR 均通过全部远程 CI 后正式合并进 `main`。
